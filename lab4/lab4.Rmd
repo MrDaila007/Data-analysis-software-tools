@@ -77,11 +77,11 @@ sample_kurtosis <- kurtosis(sample_data)
 
 # Создание таблицы статистик
 stats_table <- data.frame(
-  Статистика = c("Минимум", "Максимум", "Среднее", "Дисперсия",
-                  "Медиана", "25% квантиль", "75% квантиль",
+  Статистика = c("Минимум", "Максимум", "Среднее", "Дисперсия", 
+                  "Медиана", "25% квантиль", "75% квантиль", 
                   "95% квантиль", "Асимметрия", "Эксцесс"),
   Выборочное_значение = c(sample_min, sample_max, sample_mean, sample_var,
-                          sample_median, sample_q25, sample_q75,
+                          sample_median, sample_q25, sample_q75, 
                           sample_q95, sample_skewness, sample_kurtosis),
   Теоретическое_значение = c(0, Inf, 1/lambda, 1/lambda^2,
                              log(2)/lambda, log(4/3)/lambda, log(4)/lambda,
@@ -95,8 +95,8 @@ knitr::kable(stats_table, digits = 4, caption = "Сравнение выборо
 
 ```{r comparison, echo=FALSE}
 # Вычисление относительных ошибок
-relative_errors <- abs((stats_table$Выборочное_значение -
-                       stats_table$Теоретическое_значение) /
+relative_errors <- abs((stats_table$Выборочное_значение - 
+                       stats_table$Теоретическое_значение) / 
                        stats_table$Теоретическое_значение) * 100
 relative_errors[is.infinite(relative_errors)] <- NA
 
@@ -115,7 +115,7 @@ knitr::kable(comparison_table, caption = "Сравнение выборочны�
 ### Boxplot
 
 ```{r boxplot, echo=TRUE, fig.cap="Boxplot выборки из экспоненциального распределения"}
-boxplot(sample_data, main = "Boxplot выборки",
+boxplot(sample_data, main = "Boxplot выборки", 
         ylab = "Значения", col = "lightblue", border = "darkblue")
 ```
 
@@ -138,7 +138,7 @@ legend("bottomright", legend = c("Эмпирическая", "Теоретиче
 ### Гистограмма с наложенной теоретической плотностью
 
 ```{r histogram, echo=TRUE, fig.cap="Гистограмма выборки с наложенной теоретической плотностью"}
-hist(sample_data, breaks = 30, freq = FALSE,
+hist(sample_data, breaks = 30, freq = FALSE, 
      main = "Гистограмма выборки с теоретической плотностью",
      xlab = "x", ylab = "Плотность", col = "lightblue", border = "darkblue")
 
@@ -148,7 +148,7 @@ y_dens <- dexp(x_dens, rate = lambda)
 lines(x_dens, y_dens, col = "red", lwd = 2, lty = 1)
 
 legend("topright", legend = c("Гистограмма", "Теоретическая плотность"),
-       col = c("lightblue", "red"), lty = c(NA, 1),
+       col = c("lightblue", "red"), lty = c(NA, 1), 
        fill = c("lightblue", NA), border = c("darkblue", NA), lwd = 2)
 ```
 
@@ -248,7 +248,7 @@ cat("Ожидаемый процент (уровень значимости): 5%
 hist(p_values, breaks = 20, main = "Распределение p-values",
      xlab = "p-value", ylab = "Частота", col = "lightgreen", border = "darkgreen")
 abline(v = 0.05, col = "red", lwd = 2, lty = 2)
-legend("topright", legend = "Уровень значимости α = 0.05",
+legend("topright", legend = "Уровень значимости α = 0.05", 
        col = "red", lty = 2, lwd = 2)
 ```
 
@@ -257,7 +257,7 @@ legend("topright", legend = "Уровень значимости α = 0.05",
 Создадим функцию, которая принимает выборку и уровень значимости и возвращает понятный текст о результате проверки гипотезы.
 
 ```{r user_friendly_function, echo=TRUE}
-check_distribution <- function(sample, distribution = "exp",
+check_distribution <- function(sample, distribution = "exp", 
                               rate = 1.5, alpha = 0.05) {
   if (distribution == "exp") {
     test_result <- ks.test(sample, "pexp", rate = rate)
@@ -266,17 +266,17 @@ check_distribution <- function(sample, distribution = "exp",
   } else {
     stop("Поддерживается только экспоненциальное распределение")
   }
-
+  
   p_value <- test_result$p.value
   decision <- ifelse(p_value < alpha, "отвергается", "принимается")
-
+  
   result_text <- paste0(
-    "При заданном уровне значимости ", alpha,
-    " гипотеза о принадлежности выборки к ", dist_name,
-    " ", dist_params, " ", decision,
+    "При заданном уровне значимости ", alpha, 
+    " гипотеза о принадлежности выборки к ", dist_name, 
+    " ", dist_params, " ", decision, 
     " (p-value = ", round(p_value, 4), ")."
   )
-
+  
   return(list(
     text = result_text,
     p_value = p_value,
@@ -319,3 +319,4 @@ results <- lapply(test_samples, function(s) {
 # Список литературы
 
 1. Ross, S. M. (2014). *Introduction to Probability Models* (11th ed.). Academic Press.
+
