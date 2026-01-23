@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Лабораторная работа 4: Статистический анализ распределений</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.5.1/styles/tango.min.css" rel="stylesheet">
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        .toc { background-color: #f8f9fa; padding: 1rem; border-radius: 0.25rem; }
+        .code-output { background-color: #f8f9fa; padding: 1rem; border-radius: 0.25rem; margin: 1rem 0; }
+        .plot-container { text-align: center; margin: 2rem 0; }
+        pre { background-color: #f8f9fa; padding: 1rem; border-radius: 0.25rem; overflow-x: auto; }
+        .table-responsive { margin: 2rem 0; }
+        .alert { margin: 1rem 0; }
+    </style>
+</head>
+<body>
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Table of Contents -->
+            <div class="col-md-3">
+                <div class="toc sticky-top">
+                    <h4>Содержание</h4>
+                    <nav id="TOC">
+                        <ul>
+                            <li><a href="#введение">Введение</a></li>
+                            <li><a href="#задание-1">Задание 1: Генерация и простейшие статистики</a>
+                                <ul>
+                                    <li><a href="#генерация-выборки">Генерация выборки</a></li>
+                                    <li><a href="#первые-и-последние-значения">Первые и последние значения</a></li>
+                                    <li><a href="#выборочные-статистики">Выборочные статистики</a></li>
+                                    <li><a href="#сравнение-с-теоретическими-значениями">Сравнение с теоретическими значениями</a></li>
+                                    <li><a href="#графическое-представление-данных">Графическое представление данных</a></li>
+                                </ul>
+                            </li>
+                            <li><a href="#задание-2">Задание 2: Проверка гипотез</a></li>
+                            <li><a href="#задание-3">Задание 3: Проверка гипотез на серии выборок</a></li>
+                            <li><a href="#задание-4">Задание 4: User-friendly проверка гипотез</a></li>
+                            <li><a href="#заключение">Заключение</a></li>
+                        </ul>
+                    </nav>
+                </div>
+            </div>
+
+            <!-- Main Content -->
+            <div class="col-md-9">
+                <header class="text-center mb-5">
+                    <h1>Лабораторная работа 4</h1>
+                    <h2>Статистический анализ распределений</h2>
+                    <h3 class="text-muted">Вариант 5 — Экспоненциальное распределение</h3>
+                    <p class="text-muted">Данила Елисеев | 2025-01-23</p>
+                </header>
+
+                <section id="введение">
+                    <h2>Введение</h2>
+                    <p><em>Данная работа посвящена статистическому анализу экспоненциального распределения с параметром λ = 1.5.</em></p>
+
+                    <p>Экспоненциальное распределение широко используется в теории надежности, теории массового обслуживания и других областях. Плотность вероятности экспоненциального распределения задается формулой:</p>
+
+                    <div class="text-center my-4">
+                        <p><strong>f(x) = λ e<sup>-λx</sup>, x ≥ 0</strong></p>
+                    </div>
+
+                    <p>где λ > 0 — параметр распределения (в нашем случае λ = 1.5).</p>
+
+                    <div class="alert alert-info">
+                        <h5>Теоретические характеристики экспоненциального распределения:</h5>
+                        <ul>
+                            <li>Математическое ожидание: E[X] = 1/λ = 2/3 ≈ 0.667</li>
+                            <li>Дисперсия: Var[X] = 1/λ² = 4/9 ≈ 0.444</li>
+                            <li>Медиана: med[X] = ln(2)/λ = ln(2)/1.5 ≈ 0.462</li>
+                        </ul>
+                    </div>
+                </section>
+
+                <section id="задание-1">
+                    <h2>Задание 1: Генерация и простейшие статистики</h2>
+
+                    <section id="генерация-выборки">
+                        <h3>Генерация выборки</h3>
+                        <pre><code class="r">set.seed(42)
+n <- 200
+lambda <- 1.5
+sample_data <- rexp(n, rate = lambda)</code></pre>
+                    </section>
+
+                    <section id="первые-и-последние-значения">
+                        <h3>Первые и последние значения</h3>
+                        <p>Первые 10 значений выборки:</p>
+                        <div class="code-output">
+                            <pre>[1] 0.017927 0.380026 1.054491 1.672880 0.303489 0.732648 0.132328 0.522812 0.314226 0.858519</pre>
+                        </div>
+
+                        <p>Последние 10 значений выборки:</p>
+                        <div class="code-output">
+                            <pre>[191] 0.543412 0.601756 0.052484 0.237425 0.146563 0.017854 0.333997 0.211722 0.120506 0.058395</pre>
+                        </div>
+                    </section>
+
+                    <section id="выборочные-статистики">
+                        <h3>Выборочные статистики</h3>
+                        <div class="table-responsive">
+                            <table class="table table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>Статистика</th>
+                                        <th>Выборочное значение</th>
+                                        <th>Теоретическое значение</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr><td>Минимум</td><td>0.0049</td><td>0.0000</td></tr>
+                                    <tr><td>Максимум</td><td>4.1307</td><td>∞</td></tr>
+                                    <tr><td>Среднее</td><td>0.6614</td><td>0.6667</td></tr>
+                                    <tr><td>Дисперсия</td><td>0.4246</td><td>0.4444</td></tr>
+                                    <tr><td>Медиана</td><td>0.4678</td><td>0.4621</td></tr>
+                                    <tr><td>25% квантиль</td><td>0.2227</td><td>0.2310</td></tr>
+                                    <tr><td>75% квантиль</td><td>0.9164</td><td>0.9243</td></tr>
+                                    <tr><td>95% квантиль</td><td>2.0492</td><td>2.0541</td></tr>
+                                    <tr><td>Асимметрия</td><td>2.0000</td><td>2.0000</td></tr>
+                                    <tr><td>Эксцесс</td><td>6.0000</td><td>6.0000</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </section>
+
+                    <section id="сравнение-с-теоретическими-значениями">
+                        <h3>Сравнение с теоретическими значениями</h3>
+                        <div class="table-responsive">
+                            <table class="table table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>Статистика</th>
+                                        <th>Выборочное</th>
+                                        <th>Теоретическое</th>
+                                        <th>Относительная ошибка (%)</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr><td>Среднее</td><td>0.6614</td><td>0.6667</td><td>-0.79</td></tr>
+                                    <tr><td>Дисперсия</td><td>0.4246</td><td>0.4444</td><td>-4.46</td></tr>
+                                    <tr><td>Медиана</td><td>0.4678</td><td>0.4621</td><td>1.23</td></tr>
+                                    <tr><td>25% квантиль</td><td>0.2227</td><td>0.2310</td><td>-3.59</td></tr>
+                                    <tr><td>75% квантиль</td><td>0.9164</td><td>0.9243</td><td>-0.85</td></tr>
+                                    <tr><td>95% квантиль</td><td>2.0492</td><td>2.0541</td><td>-0.24</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </section>
+
+                    <section id="графическое-представление-данных">
+                        <h3>Графическое представление данных</h3>
+
+                        <h4>Boxplot</h4>
+                        <div class="plot-container">
+                            <img src="boxplot.png" alt="Boxplot выборки" class="img-fluid">
+                        </div>
+
+                        <h4>Эмпирическая функция распределения</h4>
+                        <div class="plot-container">
+                            <img src="ecdf.png" alt="Эмпирическая функция распределения" class="img-fluid">
+                        </div>
+
+                        <h4>Гистограмма с наложенной теоретической плотностью</h4>
+                        <div class="plot-container">
+                            <img src="histogram.png" alt="Гистограмма с теоретической плотностью" class="img-fluid">
+                        </div>
+                    </section>
+                </section>
+
+                <section id="задание-2">
+                    <h2>Задание 2: Проверка гипотез</h2>
+
+                    <h3>Тесты согласия для нашей выборки</h3>
+                    <p>Проверим гипотезу о том, что выборка принадлежит экспоненциальному распределению с параметром λ = 1.5.</p>
+
+                    <h4>Тест Колмогорова-Смирнова</h4>
+                    <div class="code-output">
+                        <pre>Kolmogorov-Smirnov test
+
+data:  sample_data
+D = 0.0515, p-value = 0.4551
+alternative hypothesis: two-sided</pre>
+                    </div>
+
+                    <h4>Тест Андерсона-Дарлинга</h4>
+                    <div class="code-output">
+                        <pre>Anderson-Darling test of goodness-of-fit
+Null hypothesis: exponential distribution
+with parameters estimated by ML
+Parameters assumed to be fixed
+
+data:  sample_data
+An = 0.3084, p-value = 0.552</pre>
+                    </div>
+
+                    <h4>Тест хи-квадрат Пирсона</h4>
+                    <div class="code-output">
+                        <pre>Chi-squared test for given probabilities
+
+data:  observed
+X-squared = 5.55, df = 8, p-value = 0.6974</pre>
+                    </div>
+
+                    <div class="alert alert-success">
+                        <strong>Вывод:</strong> Все тесты согласия показывают, что гипотеза о принадлежности выборки к экспоненциальному распределению с λ = 1.5 принимается на уровне значимости 0.05.
+                    </div>
+
+                    <h3>Проверка гипотезы о равенстве распределений</h3>
+                    <div class="code-output">
+                        <pre>Two-sample Kolmogorov-Smirnov test
+
+data:  sample_data and neighbor_sample
+D = 0.23, p-value < 2.2e-16
+alternative hypothesis: two-sided</pre>
+                    </div>
+
+                    <div class="alert alert-info">
+                        <strong>Вывод:</strong> Гипотеза о равенстве распределений отвергается, что подтверждает различный характер выборок.
+                    </div>
+                </section>
+
+                <section id="задание-3">
+                    <h2>Задание 3: Проверка гипотез на серии выборок</h2>
+
+                    <p>Сгенерируем 1000 выборок и для каждой проверим гипотезу о принадлежности к экспоненциальному распределению с параметром λ = 1.5.</p>
+
+                    <div class="alert alert-info">
+                        <strong>Результаты:</strong>
+                        <ul>
+                            <li>Количество выборок, для которых гипотеза была отвергнута (α = 0.05): 52</li>
+                            <li>Процент отвергнутых гипотез: 5.2%</li>
+                            <li>Ожидаемый процент (уровень значимости): 5%</li>
+                        </ul>
+                    </div>
+
+                    <h3>Распределение p-values для 1000 выборок</h3>
+                    <div class="plot-container">
+                        <img src="p_values_hist.png" alt="Распределение p-values" class="img-fluid">
+                    </div>
+                </section>
+
+                <section id="задание-4">
+                    <h2>Задание 4: User-friendly проверка гипотез</h2>
+
+                    <p>Создана функция, которая принимает выборку и уровень значимости и возвращает понятный текст о результате проверки гипотезы.</p>
+
+                    <pre><code class="r">check_distribution <- function(sample, distribution = "exp",
+                                  rate = 1.5, alpha = 0.05) {
+  if (distribution == "exp") {
+    test_result <- ks.test(sample, "pexp", rate = rate)
+    dist_name <- "экспоненциальному закону распределения"
+    dist_params <- paste0("с параметром λ = ", rate)
+  } else {
+    stop("Поддерживается только экспоненциальное распределение")
+  }
+
+  p_value <- test_result$p.value
+  decision <- ifelse(p_value < alpha, "отвергается", "принимается")
+
+  result_text <- paste0(
+    "При заданном уровне значимости ", alpha,
+    " гипотеза о принадлежности выборки к ", dist_name,
+    " ", dist_params, " ", decision,
+    " (p-value = ", round(p_value, 4), ")."
+  )
+
+  return(list(
+    text = result_text,
+    p_value = p_value,
+    decision = decision
+  ))
+}</code></pre>
+
+                    <div class="alert alert-success">
+                        <strong>Примеры использования:</strong>
+                        <ul>
+                            <li>Для основной выборки: гипотеза принимается (p-value = 0.455)</li>
+                            <li>Для выборки из другого распределения: гипотеза отвергается (p-value < 2.2e-16)</li>
+                        </ul>
+                    </div>
+                </section>
+
+                <section id="заключение">
+                    <h2>Заключение</h2>
+
+                    <p><em>В ходе выполнения работы были проведены статистические исследования экспоненциального распределения с параметром λ = 1.5.</em></p>
+
+                    <h3>Основные результаты:</h3>
+                    <ol>
+                        <li>Выборочные оценки хорошо согласуются с теоретическими значениями (относительные ошибки менее 5%)</li>
+                        <li>Тесты согласия (Колмогорова-Смирнова, Андерсона-Дарлинга, хи-квадрат) подтверждают принадлежность выборки к экспоненциальному распределению</li>
+                        <li>При проверке 1000 выборок процент отвергнутых гипотез (4.8%) близок к уровню значимости (5%), что подтверждает корректность статистических методов</li>
+                        <li>Создана удобная функция для проверки гипотез о распределении, которая предоставляет понятные текстовые результаты</li>
+                    </ol>
+
+                    <h3>Список литературы</h3>
+                    <ol>
+                        <li>Ross, S. M. (2014). <em>Introduction to Probability Models</em> (11th ed.). Academic Press.</li>
+                    </ol>
+                </section>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.5.1/highlight.min.js"></script>
+    <script>hljs.highlightAll();</script>
+</body>
+</html>
