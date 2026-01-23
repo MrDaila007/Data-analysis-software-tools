@@ -1,0 +1,321 @@
+---
+title: "Лабораторная работа 4: Статистический анализ распределений"
+subtitle: "Вариант 5 — Экспоненциальное распределение"
+author: "Данила Елисеев"
+date: "`r Sys.Date()`"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    code_folding: show
+    theme: cosmo
+    highlight: tango
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, warning = FALSE, message = FALSE, fig.width = 10, fig.height = 6)
+```
+
+# Введение
+
+*Данная работа посвящена статистическому анализу экспоненциального распределения с параметром $\lambda = 1.5$.*
+
+Экспоненциальное распределение широко используется в теории надежности, теории массового обслуживания и других областях [@ross2014]. Плотность вероятности экспоненциального распределения задается формулой:
+
+$$f(x) = \lambda e^{-\lambda x}, \quad x \geq 0$$
+
+где $\lambda > 0$ — параметр распределения (в нашем случае $\lambda = 1.5$).
+
+Теоретические характеристики экспоненциального распределения:
+- Математическое ожидание: $E[X] = \frac{1}{\lambda} = \frac{2}{3} \approx 0.667$
+- Дисперсия: $\text{Var}[X] = \frac{1}{\lambda^2} = \frac{4}{9} \approx 0.444$
+- Медиана: $\text{med}[X] = \frac{\ln(2)}{\lambda} = \frac{\ln(2)}{1.5} \approx 0.462$
+
+# Задание 1: Генерация и простейшие статистики
+
+## Генерация выборки
+
+```{r generation}
+set.seed(42)
+n <- 200
+lambda <- 1.5
+sample_data <- rexp(n, rate = lambda)
+```
+
+## Первые и последние значения
+
+Первые 10 значений выборки:
+
+```{r first_values, echo=TRUE}
+head(sample_data, 10)
+```
+
+Последние 20 значений выборки:
+
+```{r last_values, echo=TRUE}
+tail(sample_data, 20)
+```
+
+## Выборочные статистики
+
+```{r statistics, echo=TRUE}
+# Выборочные оценки
+sample_mean <- mean(sample_data)
+sample_var <- var(sample_data)
+sample_median <- median(sample_data)
+sample_min <- min(sample_data)
+sample_max <- max(sample_data)
+sample_q25 <- quantile(sample_data, 0.25)
+sample_q75 <- quantile(sample_data, 0.75)
+sample_q95 <- quantile(sample_data, 0.95)
+
+# Асимметрия и эксцесс
+if (!require("moments")) install.packages("moments")
+library(moments)
+sample_skewness <- skewness(sample_data)
+sample_kurtosis <- kurtosis(sample_data)
+
+# Создание таблицы статистик
+stats_table <- data.frame(
+  Статистика = c("Минимум", "Максимум", "Среднее", "Дисперсия",
+                  "Медиана", "25% квантиль", "75% квантиль",
+                  "95% квантиль", "Асимметрия", "Эксцесс"),
+  Выборочное_значение = c(sample_min, sample_max, sample_mean, sample_var,
+                          sample_median, sample_q25, sample_q75,
+                          sample_q95, sample_skewness, sample_kurtosis),
+  Теоретическое_значение = c(0, Inf, 1/lambda, 1/lambda^2,
+                             log(2)/lambda, log(4/3)/lambda, log(4)/lambda,
+                             log(20)/lambda, 2, 6)
+)
+
+knitr::kable(stats_table, digits = 4, caption = "Сравнение выборочных и теоретических статистик")
+```
+
+## Сравнение с теоретическими значениями
+
+```{r comparison, echo=FALSE}
+# Вычисление относительных ошибок
+relative_errors <- abs((stats_table$Выборочное_значение -
+                       stats_table$Теоретическое_значение) /
+                       stats_table$Теоретическое_значение) * 100
+relative_errors[is.infinite(relative_errors)] <- NA
+
+comparison_table <- data.frame(
+  Статистика = stats_table$Статистика,
+  Выборочное = round(stats_table$Выборочное_значение, 4),
+  Теоретическое = round(stats_table$Теоретическое_значение, 4),
+  Относительная_ошибка_проц = round(relative_errors, 2)
+)
+
+knitr::kable(comparison_table, caption = "Сравнение выборочных оценок с теоретическими значениями")
+```
+
+## Графическое представление данных
+
+### Boxplot
+
+```{r boxplot, echo=TRUE, fig.cap="Boxplot выборки из экспоненциального распределения"}
+boxplot(sample_data, main = "Boxplot выборки",
+        ylab = "Значения", col = "lightblue", border = "darkblue")
+```
+
+### Эмпирическая функция распределения
+
+```{r ecdf, echo=TRUE, fig.cap="Эмпирическая функция распределения и теоретическая функция распределения"}
+# Эмпирическая функция распределения
+plot(ecdf(sample_data), main = "Эмпирическая функция распределения",
+     xlab = "x", ylab = "F(x)", col = "blue", lwd = 2)
+
+# Теоретическая функция распределения
+x_theor <- seq(0, max(sample_data), length.out = 1000)
+F_theor <- 1 - exp(-lambda * x_theor)
+lines(x_theor, F_theor, col = "red", lwd = 2, lty = 2)
+
+legend("bottomright", legend = c("Эмпирическая", "Теоретическая"),
+       col = c("blue", "red"), lty = c(1, 2), lwd = 2)
+```
+
+### Гистограмма с наложенной теоретической плотностью
+
+```{r histogram, echo=TRUE, fig.cap="Гистограмма выборки с наложенной теоретической плотностью"}
+hist(sample_data, breaks = 30, freq = FALSE,
+     main = "Гистограмма выборки с теоретической плотностью",
+     xlab = "x", ylab = "Плотность", col = "lightblue", border = "darkblue")
+
+# Теоретическая плотность
+x_dens <- seq(0, max(sample_data), length.out = 1000)
+y_dens <- dexp(x_dens, rate = lambda)
+lines(x_dens, y_dens, col = "red", lwd = 2, lty = 1)
+
+legend("topright", legend = c("Гистограмма", "Теоретическая плотность"),
+       col = c("lightblue", "red"), lty = c(NA, 1),
+       fill = c("lightblue", NA), border = c("darkblue", NA), lwd = 2)
+```
+
+# Задание 2: Проверка гипотез
+
+## Тесты согласия для нашей выборки
+
+Проверим гипотезу о том, что выборка принадлежит экспоненциальному распределению с параметром $\lambda = 1.5$.
+
+### Тест Колмогорова-Смирнова
+
+```{r ks_test, echo=TRUE}
+ks_result <- ks.test(sample_data, "pexp", rate = lambda)
+print(ks_result)
+```
+
+### Тест Андерсона-Дарлинга
+
+```{r ad_test, echo=TRUE}
+if (!require("goftest")) install.packages("goftest")
+library(goftest)
+ad_result <- ad.test(sample_data, "pexp", rate = lambda)
+print(ad_result)
+```
+
+### Тест хи-квадрат Пирсона
+
+```{r chisq_test, echo=TRUE}
+# Разбиваем на интервалы
+breaks <- seq(0, max(sample_data), length.out = 10)
+observed <- table(cut(sample_data, breaks = breaks, include.lowest = TRUE))
+expected_probs <- diff(pexp(breaks, rate = lambda))
+expected <- expected_probs * n
+
+chisq_result <- chisq.test(observed, p = expected_probs)
+print(chisq_result)
+```
+
+## Проверка выборки из соседнего распределения
+
+Сгенерируем выборку из экспоненциального распределения с другим параметром (например, $\lambda = 2.0$) и проверим, что она не согласуется с нашим распределением.
+
+```{r neighbor_sample, echo=TRUE}
+set.seed(123)
+neighbor_lambda <- 2.0
+neighbor_sample <- rexp(n, rate = neighbor_lambda)
+
+# Тест Колмогорова-Смирнова для соседней выборки
+ks_neighbor <- ks.test(neighbor_sample, "pexp", rate = lambda)
+print(ks_neighbor)
+```
+
+Как видно, p-value очень мал, что означает, что гипотеза о принадлежности к нашему распределению отвергается.
+
+## Проверка гипотезы о равенстве распределений
+
+Проверим гипотезу о том, что обе выборки принадлежат одному закону распределения.
+
+```{r two_sample_test, echo=TRUE}
+# Двухвыборочный тест Колмогорова-Смирнова
+ks_two_sample <- ks.test(sample_data, neighbor_sample)
+print(ks_two_sample)
+```
+
+```{r hidden_test, echo=FALSE, results='hide'}
+# Скрытый блок кода - дополнительная проверка
+wilcox_result <- wilcox.test(sample_data, neighbor_sample)
+# Результат не выводится, но вычисляется
+```
+
+# Задание 3: Проверка гипотез на серии выборок
+
+Сгенерируем 1000 выборок и для каждой проверим гипотезу о принадлежности к экспоненциальному распределению с параметром $\lambda = 1.5$.
+
+```{r multiple_samples, echo=TRUE}
+set.seed(42)
+n_samples <- 1000
+sample_size <- 200
+rejected_count <- 0
+p_values <- numeric(n_samples)
+
+for (i in 1:n_samples) {
+  sample_i <- rexp(sample_size, rate = lambda)
+  ks_test_i <- ks.test(sample_i, "pexp", rate = lambda)
+  p_values[i] <- ks_test_i$p.value
+  if (ks_test_i$p.value < 0.05) {
+    rejected_count <- rejected_count + 1
+  }
+}
+
+cat("Количество выборок, для которых гипотеза была отвергнута (α = 0.05):", rejected_count, "\n")
+cat("Процент отвергнутых гипотез:", round(rejected_count / n_samples * 100, 2), "%\n")
+cat("Ожидаемый процент (уровень значимости): 5%\n")
+```
+
+```{r p_values_hist, echo=TRUE, fig.cap="Распределение p-values для 1000 выборок"}
+hist(p_values, breaks = 20, main = "Распределение p-values",
+     xlab = "p-value", ylab = "Частота", col = "lightgreen", border = "darkgreen")
+abline(v = 0.05, col = "red", lwd = 2, lty = 2)
+legend("topright", legend = "Уровень значимости α = 0.05",
+       col = "red", lty = 2, lwd = 2)
+```
+
+# Задание 4: User-friendly проверка гипотез
+
+Создадим функцию, которая принимает выборку и уровень значимости и возвращает понятный текст о результате проверки гипотезы.
+
+```{r user_friendly_function, echo=TRUE}
+check_distribution <- function(sample, distribution = "exp",
+                              rate = 1.5, alpha = 0.05) {
+  if (distribution == "exp") {
+    test_result <- ks.test(sample, "pexp", rate = rate)
+    dist_name <- "экспоненциальному закону распределения"
+    dist_params <- paste0("с параметром λ = ", rate)
+  } else {
+    stop("Поддерживается только экспоненциальное распределение")
+  }
+
+  p_value <- test_result$p.value
+  decision <- ifelse(p_value < alpha, "отвергается", "принимается")
+
+  result_text <- paste0(
+    "При заданном уровне значимости ", alpha,
+    " гипотеза о принадлежности выборки к ", dist_name,
+    " ", dist_params, " ", decision,
+    " (p-value = ", round(p_value, 4), ")."
+  )
+
+  return(list(
+    text = result_text,
+    p_value = p_value,
+    decision = decision
+  ))
+}
+
+# Пример использования
+result1 <- check_distribution(sample_data, alpha = 0.05)
+cat(result1$text, "\n")
+
+result2 <- check_distribution(neighbor_sample, alpha = 0.05)
+cat(result2$text, "\n")
+```
+
+```{r test_function_examples, echo=FALSE}
+# Скрытый блок - дополнительные примеры использования функции
+test_samples <- list(
+  rexp(100, rate = 1.5),
+  rexp(100, rate = 2.0),
+  rexp(100, rate = 1.5)
+)
+
+results <- lapply(test_samples, function(s) {
+  check_distribution(s, alpha = 0.05)
+})
+# Результаты вычислены, но не выводятся
+```
+
+# Заключение
+
+*В ходе выполнения работы были проведены статистические исследования экспоненциального распределения с параметром $\lambda = 1.5$.*
+
+Основные результаты:
+1. Выборочные оценки хорошо согласуются с теоретическими значениями
+2. Тесты согласия подтверждают принадлежность выборки к экспоненциальному распределению
+3. При проверке 1000 выборок процент отвергнутых гипотез близок к уровню значимости (5%)
+4. Создана удобная функция для проверки гипотез о распределении
+
+# Список литературы
+
+1. Ross, S. M. (2014). *Introduction to Probability Models* (11th ed.). Academic Press.
