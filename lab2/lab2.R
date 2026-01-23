@@ -1,6 +1,6 @@
 # Лабораторная работа №2
 ### Вариант 5
-#### Написать рекурсивную функцию для вычисления площади выпуклого многоугольника,
+#### Написать рекурсивную функцию для вычисления площади выпуклого многоугольника, 
 #### используя функцию для вычисления площади треугольника.
 
 # Установка необходимых пакетов
@@ -23,14 +23,14 @@ triangle_area <- function(x1, y1, x2, y2, x3, y3) {
 #           затем рекурсивно вычисляем площадь оставшегося многоугольника
 polygon_area_R <- function(poly) {
   n <- nrow(poly)
-
+  
   # Базовый случай: треугольник
   if (n == 3) {
     return(triangle_area(poly[1, 1], poly[1, 2],
                          poly[2, 1], poly[2, 2],
                          poly[3, 1], poly[3, 2]))
   }
-
+  
   # Рекурсивный случай: вычисляем площадь треугольника из первых трех вершин
   # и добавляем площадь оставшегося многоугольника
   if (n > 3) {
@@ -38,15 +38,15 @@ polygon_area_R <- function(poly) {
     tri_area <- triangle_area(poly[1, 1], poly[1, 2],
                               poly[2, 1], poly[2, 2],
                               poly[3, 1], poly[3, 2])
-
+    
     # Рекурсивно вычисляем площадь многоугольника без второй вершины
     # (вершины 1, 3, 4, ..., n)
     remaining_poly <- rbind(poly[1, ], poly[3:n, ])
     remaining_area <- polygon_area_R(remaining_poly)
-
+    
     return(tri_area + remaining_area)
   }
-
+  
   # Если меньше 3 вершин, площадь равна 0
   return(0)
 }
@@ -106,7 +106,7 @@ double triangle_area_cpp(double x1, double y1, double x2, double y2, double x3, 
 // Рекурсивная функция для вычисления площади многоугольника
 double polygon_area_cpp_recursive(NumericMatrix poly, int start_idx, int end_idx) {
   int n = end_idx - start_idx + 1;
-
+  
   // Базовый случай: треугольник
   if (n == 3) {
     return triangle_area_cpp(
@@ -115,7 +115,7 @@ double polygon_area_cpp_recursive(NumericMatrix poly, int start_idx, int end_idx
       poly(end_idx, 0), poly(end_idx, 1)
     );
   }
-
+  
   // Рекурсивный случай
   if (n > 3) {
     // Площадь треугольника из вершин start, start+1, start+2
@@ -124,7 +124,7 @@ double polygon_area_cpp_recursive(NumericMatrix poly, int start_idx, int end_idx
       poly(start_idx + 1, 0), poly(start_idx + 1, 1),
       poly(start_idx + 2, 0), poly(start_idx + 2, 1)
     );
-
+    
     // Рекурсивно вычисляем площадь многоугольника без второй вершины
     // (вершины start, start+2, start+3, ..., end)
     // Создаем новый массив без второй вершины
@@ -135,12 +135,12 @@ double polygon_area_cpp_recursive(NumericMatrix poly, int start_idx, int end_idx
       remaining_poly(i - 1, 0) = poly(start_idx + i, 0);
       remaining_poly(i - 1, 1) = poly(start_idx + i, 1);
     }
-
+    
     double remaining_area = polygon_area_cpp_recursive(remaining_poly, 0, n - 2);
-
+    
     return tri_area + remaining_area;
   }
-
+  
   return 0.0;
 }
 
@@ -171,7 +171,7 @@ test_polygons <- list(square, triangle, pentagon)
 for (i in seq_along(test_polygons)) {
   area_r <- polygon_area_R(test_polygons[[i]])
   area_cpp <- polygon_area_cpp(test_polygons[[i]])
-  cat("Многоугольник", i, "- R:", area_r, "C++:", area_cpp,
+  cat("Многоугольник", i, "- R:", area_r, "C++:", area_cpp, 
       "Совпадают:", abs(area_r - area_cpp) < 1e-10, "\n")
 }
 
@@ -222,3 +222,4 @@ for (i in 1:n_runs) {
   result_cpp <- polygon_area_cpp(large_poly)
 }
 toc()
+
